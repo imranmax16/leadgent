@@ -9,7 +9,6 @@ const environmentSchema = z.object({
   TAVILY_API_KEY: z.string().min(1),
   GEMINI_API_KEY: z.string().min(1),
   GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
-  SLACK_WEBHOOK_URL: z.string().url(),
   DATABASE_URL: z.string().url(),
   PORT: z.coerce.number().int().positive().default(3000),
   BATCH_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(5).default(2),
