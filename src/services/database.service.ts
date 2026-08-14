@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import { env } from "../config/env";
 import { BatchDetails, BatchItemResult, BatchStatus, ProfileResponse } from "../types/lead.types";
 
-const pool = new Pool({ connectionString: env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 });
+const pool = new Pool({ connectionString: env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5, connectionTimeoutMillis: 5_000, query_timeout: 5_000 });
 let initialized = false;
 
 interface BatchRow { id: string; status: BatchStatus; total: number; processed: number; succeeded: number; failed: number; created_at: Date; completed_at: Date | null; }

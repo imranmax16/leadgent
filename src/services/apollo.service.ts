@@ -30,7 +30,7 @@ function executiveNames(value: unknown): string[] {
 
 export async function getFirmographics(domain: string): Promise<Firmographics> {
   try {
-    const response = await axios.post<unknown>("https://api.apollo.io/api/v1/organizations/enrich", { domain }, { headers: { "Content-Type": "application/json", "X-Api-Key": env.APOLLO_API_KEY }, timeout: 15_000 });
+    const response = await axios.post<unknown>("https://api.apollo.io/api/v1/organizations/enrich", { domain }, { headers: { "Content-Type": "application/json", "X-Api-Key": env.APOLLO_API_KEY }, timeout: 8_000 });
     const body = response.data as Record<string, unknown>;
     const organization = (body.organization ?? body) as ApolloOrganization;
     return { name: asString(organization.name) ?? domain, domain: asString(organization.primary_domain) ?? domain, headcount: asNumber(organization.estimated_num_employees), industry: asString(organization.industry), estimatedRevenue: asString(organization.annual_revenue) ?? asString(organization.organization_revenue), keyExecutives: executiveNames(organization.key_executives), raw: response.data };

@@ -10,7 +10,6 @@ export async function runProfile(domain: string, clientCriteria?: string): Promi
   const [firmographics, intelligence] = await Promise.all([getFirmographics(domain), getMarketIntel(domain)]);
   const synthesis = await synthesizeLead(firmographics, intelligence, clientCriteria);
   const profile: ProfileResponse = { profileId: randomUUID(), domain, firmographics, intelligence, synthesis };
-  await persistProfile(profile);
-  await notifySlack(domain, synthesis);
+  await Promise.all([persistProfile(profile), notifySlack(domain, synthesis)]);
   return profile;
 }

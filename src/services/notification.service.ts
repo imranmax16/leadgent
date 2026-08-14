@@ -26,6 +26,6 @@ export function createSlackPayload(domain: string, synthesis: LeadSynthesis): Sl
 }
 
 export async function notifySlack(domain: string, synthesis: LeadSynthesis): Promise<void> {
-  try { await axios.post(env.SLACK_WEBHOOK_URL, createSlackPayload(domain, synthesis), { timeout: 15_000 }); }
+  try { await axios.post(env.SLACK_WEBHOOK_URL, createSlackPayload(domain, synthesis), { timeout: 3_000 }); }
   catch (error: unknown) { throw new Error(`Slack notification failed: ${axios.isAxiosError(error) ? error.message : "unknown error"}`); }
 }

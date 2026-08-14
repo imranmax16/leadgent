@@ -26,7 +26,7 @@ async function searchTavily(query: string): Promise<SearchIntel> {
   const cached = searchCache.get(query);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
   try {
-    const response = await axios.post<unknown>("https://api.tavily.com/search", { api_key: env.TAVILY_API_KEY, query, days: 90, max_results: 5, search_depth: "basic" }, { timeout: 12_000 });
+    const response = await axios.post<unknown>("https://api.tavily.com/search", { api_key: env.TAVILY_API_KEY, query, days: 90, max_results: 5, search_depth: "basic" }, { timeout: 8_000 });
     const data = response.data as { results?: Array<{ title?: unknown; content?: unknown; url?: unknown }> };
     const results = data.results ?? [];
     const intelligence: SearchIntel = {
