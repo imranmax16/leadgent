@@ -49,14 +49,37 @@ const marketResponseSchema = {
 } as const;
 
 const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
+const maxGeminiAttempts = 3;
+
+function isTransientGeminiError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : "";
+  return /\b(?:408|429|500|502|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(message);
+}
+
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function retryGemini<T>(operation: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; attempt <= maxGeminiAttempts; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error: unknown) {
+      if (!isTransientGeminiError(error) || attempt === maxGeminiAttempts) throw error;
+      const delay = 750 * 2 ** (attempt - 1) + Math.floor(Math.random() * 250);
+      await wait(delay);
+    }
+  }
+  throw new Error("Gemini retry loop ended unexpectedly.");
+}
 
 export async function synthesizeLead(firmographics: Firmographics, intelligence: SearchIntel, clientCriteria?: string): Promise<LeadSynthesis> {
   try {
-    const response = await client.models.generateContent({
+    const response = await retryGemini(() => client.models.generateContent({
       model: env.GEMINI_MODEL,
       contents: `${synthesisSystemPrompt}\n\nInput data:\n${JSON.stringify({ firmographics, intelligence, clientCriteria: clientCriteria ?? "No client criteria supplied." })}`,
       config: { responseMimeType: "application/json", responseSchema, temperature: 0.2, maxOutputTokens: 1_400, thinkingConfig: { thinkingBudget: 0 } }
-    });
+    }));
     if (!response.text) throw new Error("Gemini returned an empty response.");
     return synthesisSchema.parse(JSON.parse(response.text));
   } catch (error: unknown) {
@@ -67,11 +90,11 @@ export async function synthesizeLead(firmographics: Firmographics, intelligence:
 
 export async function synthesizeMarket(country: string, sector: string, hsCodes: string[], intelligence: SearchIntel, clientCriteria?: string): Promise<MarketSynthesis> {
   try {
-    const response = await client.models.generateContent({
+    const response = await retryGemini(() => client.models.generateContent({
       model: env.GEMINI_MODEL,
       contents: `${marketSynthesisSystemPrompt}\n\nInput data:\n${JSON.stringify({ country, sector, hsCodes, intelligence, clientCriteria: clientCriteria ?? "No client criteria supplied." })}`,
       config: { responseMimeType: "application/json", responseSchema: marketResponseSchema, temperature: 0.2, maxOutputTokens: 1_600, thinkingConfig: { thinkingBudget: 0 } }
-    });
+    }));
     if (!response.text) throw new Error("Gemini returned an empty response.");
     return marketSynthesisSchema.parse(JSON.parse(response.text));
   } catch (error: unknown) {
