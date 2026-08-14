@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Leadgent company intelligence dashboard" />
+    <title>Leadgent — Lead Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <link rel="stylesheet" href="/market.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Leadgent dashboard home"><span class="brand-mark">L</span>Leadgent</a>
+        <span class="status"><i></i> Intelligence engine online</span>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">MARKET INTELLIGENCE</p>
+        <h1>Find buyers for what<br /><em>you already supply.</em></h1>
+        <p class="lede">Profile a company or explore a market to uncover product demand, sourcing signals, and the buyers most likely to need your goods.</p>
+        <div class="mode-switch" role="tablist" aria-label="Research mode"><button class="mode-button active" type="button" role="tab" aria-selected="true" data-mode="company">Company analysis</button><button class="mode-button" type="button" role="tab" aria-selected="false" data-mode="market">Sector &amp; location</button></div>
+        <form id="profile-form" class="search-card mode-panel" data-panel="company">
+          <label for="domain">Company domain</label>
+          <div class="input-row">
+            <input id="domain" name="domain" type="text" inputmode="url" placeholder="e.g. canva.com" autocomplete="off" required />
+            <button id="submit-button" type="submit">Profile company <span aria-hidden="true">→</span></button>
+          </div>
+          <button id="criteria-toggle" type="button" class="text-button">Add ideal-customer criteria</button>
+          <div id="criteria-area" hidden>
+            <label for="criteria">Ideal-customer criteria <span>optional</span></label>
+            <textarea id="criteria" name="clientCriteria" rows="3" placeholder="Example: Importers and distributors of industrial components that are expanding regional inventory."></textarea>
+          </div>
+        </form>
+        <form id="market-form" class="search-card mode-panel" data-panel="market" hidden>
+          <div class="select-grid"><div><label for="country">Target country</label><select id="country" required><option value="">Select a country</option></select></div><div><label for="sector">Business sector</label><select id="sector" required><option value="">Select a sector</option></select></div></div>
+          <label for="hs-codes">HS product code(s) <span>optional · 2, 4, or 6 digits, comma-separated</span></label>
+          <input id="hs-codes" class="hs-input" inputmode="numeric" placeholder="Example: 8471, 8517, 9018" />
+          <label for="market-criteria">Ideal-customer criteria <span>optional</span></label>
+          <textarea id="market-criteria" rows="3" placeholder="Example: Buyers, distributors, or manufacturers seeking reliable suppliers for the selected product category."></textarea>
+          <button id="market-submit-button" class="market-submit" type="submit">Analyze this market &#8594;</button>
+        </form>
+        <p class="hint">We research firmographics, recent market signals, pain points, and a personalized hook.</p>
+      </section>
+
+      <section id="loading" class="loading-panel" hidden aria-live="polite">
+        <span class="pulse"></span>
+        <div><strong>Building the company profile</strong><p>Researching signals and synthesizing an outreach angle. This can take up to a minute.</p></div>
+      </section>
+
+      <section id="error" class="error-panel" hidden role="alert"><strong>We could not complete this profile.</strong><p id="error-message"></p></section>
+
+      <section id="result" hidden aria-live="polite">
+        <div class="result-heading"><div><p class="eyebrow">PROFILE COMPLETE</p><h2 id="company-name">Company</h2><p id="company-meta"></p></div><div id="score" class="score"><span>SUPPLIER FIT</span><strong>—</strong><small>/10</small></div></div>
+        <p id="overview" class="overview"></p>
+        <div class="grid">
+          <article class="panel hook-panel"><p class="panel-label">SUPPLIER OUTREACH HOOK</p><blockquote id="hook"></blockquote><button id="copy-hook" class="copy-button" type="button">Copy hook</button></article>
+          <article class="panel"><p class="panel-label">SUPPLIER FIT RATIONALE</p><p id="rationale" class="body-copy"></p></article>
+          <article class="panel"><p class="panel-label">PROCUREMENT &amp; PRODUCT SIGNALS</p><ul id="pain-points" class="signal-list"></ul></article>
+          <article class="panel"><p class="panel-label">EXPANSION &amp; BUYING SIGNALS</p><ul id="recent-signals" class="signal-list"></ul></article>
+        </div>
+        <div class="evidence"><div><p class="panel-label">COMPANY SNAPSHOT</p><dl id="firmographics"></dl></div><div><p class="panel-label">RESEARCH SOURCES</p><div id="sources" class="sources"></div></div></div>
+        <section id="lead-finder" class="lead-finder"><div><p class="panel-label">QUALIFIED LEADS</p><h3>Find the decision-makers</h3><p>Search Apollo for current founders, C-suite leaders, VPs, heads, and directors. LinkedIn links are included only when Apollo provides them.</p></div><button id="find-leads" type="button">Find key executives</button></section>
+        <section id="lead-results" class="lead-results" hidden><div class="lead-results-heading"><div><p class="panel-label">QUALIFIED LEADS</p><h3 id="lead-count">0 leads found</h3></div><button id="download-leads" class="download-button" type="button">Download for Excel</button></div><div class="lead-table-wrap"><table><thead><tr><th>Name</th><th>Current role</th><th>Seniority</th><th>LinkedIn</th><th>Sources</th></tr></thead><tbody id="lead-table-body"></tbody></table></div></section>
+      </section>
+      <section id="market-result" hidden aria-live="polite">
+        <div class="result-heading"><div><p class="eyebrow">MARKET ANALYSIS</p><h2 id="market-title">Sector</h2><p id="market-subtitle"></p></div><div id="opportunity-score" class="score"><span>SUPPLY OPPORTUNITY</span><strong>—</strong><small>/10</small></div></div>
+        <p id="market-overview" class="overview"></p>
+        <div class="grid"><article class="panel hook-panel"><p class="panel-label">RECOMMENDED SUPPLY ANGLE</p><blockquote id="outreach-angle"></blockquote><button id="copy-angle" class="copy-button" type="button">Copy angle</button></article><article class="panel"><p class="panel-label">WHY THIS SUPPLY MARKET</p><p id="opportunity-rationale" class="body-copy"></p></article><article class="panel"><p class="panel-label">PURCHASING &amp; DEMAND DRIVERS</p><ul id="market-drivers" class="signal-list"></ul></article><article class="panel"><p class="panel-label">BUYER PROCUREMENT NEEDS</p><ul id="buyer-pain-points" class="signal-list"></ul></article><article class="panel full-panel"><p class="panel-label">RECENT PROCUREMENT SIGNALS</p><ul id="market-signals" class="signal-list"></ul></article></div>
+        <div class="evidence"><div><p class="panel-label">RESEARCH SCOPE</p><dl id="market-scope"></dl></div><div><p class="panel-label">RESEARCH SOURCES</p><div id="market-sources" class="sources"></div></div></div>
+        <section id="market-lead-finder" class="lead-finder"><div><p class="panel-label">BULK LEAD GENERATION</p><h3>Find companies and decision-makers</h3><p>Discover companies in this market, then identify their founders, C-suite leaders, VPs, heads, and directors.</p><div class="bulk-controls"><label>Companies per run <select id="market-company-limit"><option value="10">10</option><option value="25">25</option></select></label><label class="checkbox-label"><input id="enrich-emails" type="checkbox" /> Include available work emails <span>may use Apollo credits</span></label></div></div><button id="find-market-leads" type="button">Generate qualified leads</button></section>
+        <section id="market-lead-results" class="lead-results" hidden><div class="lead-results-heading"><div><p class="panel-label">MARKET LEADS</p><h3 id="market-lead-count">0 qualified leads</h3></div><button id="download-market-leads" class="download-button" type="button">Download for Excel</button></div><p id="market-company-count" class="market-company-count"></p><div class="lead-table-wrap"><table><thead><tr><th>Company</th><th>Executive</th><th>Current role</th><th>Work email</th><th>LinkedIn</th><th>Sources</th></tr></thead><tbody id="market-lead-table-body"></tbody></table></div></section>
+      </section>
+    </main>
+    <footer>Leadgent / Automated lead intelligence</footer>
+    <script src="/market-data.js" defer></script><script src="/dashboard.js" defer></script>
+  </body>
+</html>
