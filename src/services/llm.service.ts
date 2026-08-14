@@ -55,7 +55,7 @@ export async function synthesizeLead(firmographics: Firmographics, intelligence:
     const response = await client.models.generateContent({
       model: env.GEMINI_MODEL,
       contents: `${synthesisSystemPrompt}\n\nInput data:\n${JSON.stringify({ firmographics, intelligence, clientCriteria: clientCriteria ?? "No client criteria supplied." })}`,
-      config: { responseMimeType: "application/json", responseSchema, temperature: 0.2 }
+      config: { responseMimeType: "application/json", responseSchema, temperature: 0.2, maxOutputTokens: 1_400, thinkingConfig: { thinkingBudget: 0 } }
     });
     if (!response.text) throw new Error("Gemini returned an empty response.");
     return synthesisSchema.parse(JSON.parse(response.text));
@@ -70,7 +70,7 @@ export async function synthesizeMarket(country: string, sector: string, hsCodes:
     const response = await client.models.generateContent({
       model: env.GEMINI_MODEL,
       contents: `${marketSynthesisSystemPrompt}\n\nInput data:\n${JSON.stringify({ country, sector, hsCodes, intelligence, clientCriteria: clientCriteria ?? "No client criteria supplied." })}`,
-      config: { responseMimeType: "application/json", responseSchema: marketResponseSchema, temperature: 0.2 }
+      config: { responseMimeType: "application/json", responseSchema: marketResponseSchema, temperature: 0.2, maxOutputTokens: 1_600, thinkingConfig: { thinkingBudget: 0 } }
     });
     if (!response.text) throw new Error("Gemini returned an empty response.");
     return marketSynthesisSchema.parse(JSON.parse(response.text));
